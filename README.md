@@ -1,91 +1,134 @@
-# Robosuite環境におけるLiquid Neural Networksによる低レベル制御に関する実験リポジトリ
+# Hardware-Aware Liquid Neural Policies
 
-MuJoCo ロボットシミュレーション上で、LTC (Liquid Time-Constant) / CfC などのニューラルネットワークを用いた **模倣学習** を行う実験環境です。
+Liquid Neural Network（LNN）を用いたロボット模倣学習と、量子化・デバイス誤差に対する評価のための研究コードです。MuJoCo / robosuite の操作タスクを robomimic 上で学習し、LTC / CfC / NCP ポリシーの精度、モデル規模、ハードウェア制約下の頑健性を比較します。
 
----
+## このリポジトリで扱うこと
 
-## 目次
+- LNN（LTC / CfC / NCP）を用いた Behavioral Cloning
+- Lift、Can、Square、Tool Hang、Transport の学習・ロールアウト評価
+- CAM、LUT、CiM weight、SRAM、ReRAM、ADC、DAC の量子化
+- ReRAM CiM を想定した Gaussian / shift error injection
+- ニューロン数、成功率、メモリ容量の比較と可視化
 
-1. [全体像](#全体像)
-2. [ディレクトリ構成](#ディレクトリ構成)
-3. [セットアップ](#セットアップ)
-4. [参考リンク・引用](#参考リンク引用)
+現在、研究の中心となる実装は [`robomimic/`](robomimic/) にあります。`liquid_time-constant_networks/` は初期検証用の独立した実装です。
 
----
-
-## 全体像
-
-本リポジトリは 3 つのサブプロジェクトで構成されています。
-各リポジトリは基本的にOSSを自分で実験用に改変したものになります。robosuit/については環境定義のため改変していません。
-
-| サブプロジェクト | 役割 | 元リポジトリ |
-|---|---|---|
-| `robosuite/` | MuJoCo ロボット環境 | [ARISE-Initiative/robosuite](https://github.com/ARISE-Initiative/robosuite) |
-| `robomimic/` | 学習アルゴリズム + デモデータセット管理 | [ARISE-Initiative/robomimic](https://github.com/ARISE-Initiative/robomimic) |
-| `liquid_time-constant_networks/` | LTC/NCPモデル | [mlech26I/ncps](https://github.com/mlech26l/ncps?tab=readme-ov-file) |
-
----
-
-## ディレクトリ構成
+## リポジトリ構成
 
 ```text
-/work
-├── README.md                        ← 本ファイル
-├── INSTALL.md                       ← インストールガイド
-├── requirements.txt                 ← robomimic_venv仮想環境における依存環境（robotタスク向け）
-├── requirements_base.txt            ← 通常の依存環境（通常タスク向け）
-|
-├── liquid_time-constant_networks/      
-│   
-├── robomimic/                           
-│
-└── robosuite/       
-```  
+.
+├── README.md
+├── INSTALL.md
+├── docs/
+│   └── EXPERIMENTS.md       # 実験条件、結果、解釈上の注意
+├── requirements.txt
+├── requirements_base.txt
+├── robomimic/               # メインの学習・評価コード
+│   ├── robomimic/
+│   │   ├── algo/            # BC-LNN を含む学習アルゴリズム
+│   │   ├── models/lnn/      # LTC / CfC / NCP と量子化実装
+│   │   └── scripts/         # 学習、評価、データ処理
+│   └── myscript/
+│       ├── train/           # タスク別学習スクリプト
+│       ├── eval/            # baseline、量子化、誤差注入
+│       └── ipynb/           # 集計・可視化ノートブック
+└── liquid_time-constant_networks/
+    └── ...                  # 初期の LTC / NCP 実験コード
+```
 
-## セットアップ
+外部の robosuite ソースとデータセット、学習済みモデル、評価CSVはリポジトリに含まれません。実行時に別途用意し、各スクリプト内の `/work/...` パスを環境に合わせて変更してください。
 
-> 詳細な手順やトラブルシューティングは `INSTALL.md` を参照してください。
-うまくいかない場合には下に記載した公式ページを参照してください。
+## クイックスタート
 
-### 前提
+詳細は [`INSTALL.md`](INSTALL.md) を参照してください。
 
-- OS: Ubuntu 系 Linux
-- Python: 3.10 推奨
-- Conda（Miniconda）
+```bash
+conda create -n lnn-control python=3.10
+conda activate lnn-control
+pip install -r requirements.txt
+pip install -e ./robomimic
+```
 
----
+学習：
 
-## 参考リンク・引用
+```bash
+python robomimic/robomimic/scripts/train.py \
+  --config robomimic/robomimic/exps/templates/bc.json
+```
 
-- Robomimic: https://robomimic.github.io/docs/introduction/overview.html
-- Robosuite: https://robosuite.ai/docs/overview.html
-- NCP: https://www.nature.com/articles/s42256-020-00237-3
+評価：
+
+```bash
+python robomimic/robomimic/scripts/run_trained_agent.py \
+  --agent /path/to/model.pth \
+  --dataset_path /path/to/dataset.hdf5 \
+  --n_rollouts 100 \
+  --horizon 400
+```
+
+上記はrobomimic自体の起動確認用です。LNN実験では、[`robomimic/myscript/train/`](robomimic/myscript/train/) のタスク別スクリプトが参照するNCP用JSONを実行環境に用意してください。これらのスクリプトには研究環境由来の絶対パスが含まれるため、実行前にデータセットと設定ファイルのパスを変更します。
+
+## 量子化実験
+
+量子化は NCP / LTC セルの演算ブロックごとに指定できます。
+
+| 引数 | 対象 |
+|---|---|
+| `--CAM_quantization` | CAM 入力 |
+| `--LUT_quantization` | LUT 格納値 |
+| `--weight_quantization` | CiM weight |
+| `--digital_SRAM_quantization` | SRAM buffer |
+| `--digital_RRAM_quantization` | ReRAM 格納値 |
+| `--ADC_quantization` | AD 変換 |
+| `--DAC_quantization` | DA 変換 |
+
+現行の提案構成は、Weight / LUT / CAM / ADC が 6-bit、SRAM / ReRAM / DAC が 8-bitです。評価スクリプトは [`robomimic/myscript/eval/quantize/`](robomimic/myscript/eval/quantize/) にあります。
+
+結果の定義、98.8%という値の位置づけ、旧実験との差は [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md) にまとめています。
+
+## 結果を読む際の注意
+
+- 成功率は原則100 rolloutsで評価しています。
+- ノートブックの集計値は、CSV中の成功率上位10行の平均です。
+- 256-unitの98.8%は単一ブロックの量子化感度分析で得られた値であり、全ブロックを同時に量子化した提案構成の値ではありません。
+- データセット、チェックポイント、rollout seed、標準化方式が異なる実験値を直接比較しないでください。
+- 元CSVはGit管理されていないため、現在確認可能な一部の数値はノートブックに保存された出力に基づきます。
+
+## 主要ドキュメント
+
+- [`INSTALL.md`](INSTALL.md)：環境構築とパス設定
+- [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md)：実験条件、結果、再現上の注意
+- [`robomimic/README.md`](robomimic/README.md)：robomimic拡張の詳細
+- [`liquid_time-constant_networks/README.md`](liquid_time-constant_networks/README.md)：初期実装
+
+## ベースとなるプロジェクト
+
+- [robomimic](https://github.com/ARISE-Initiative/robomimic)
+- [robosuite](https://github.com/ARISE-Initiative/robosuite)
+- [ncps](https://github.com/mlech26l/ncps)
+
+各サブプロジェクト由来のコードには、それぞれのライセンスが適用されます。robomimic由来部分については [`robomimic/LICENSE`](robomimic/LICENSE) を参照してください。
+
+## 引用
 
 ```bibtex
 @article{hasani2020liquid,
-  title={Liquid time-constant networks},
+  title={Liquid Time-constant Networks},
   author={Hasani, Ramin and Lechner, Mathias and Amini, Alexander and Rus, Daniela and Grosu, Radu},
   journal={arXiv preprint arXiv:2006.04439},
   year={2020}
 }
-```
-```bibtex
-@inproceedings{robosuite2020,
+
+@inproceedings{mandlekar2021matters,
+  title={What Matters in Learning from Offline Human Demonstrations for Robot Manipulation},
+  author={Mandlekar, Ajay and Xu, Danfei and Wong, Josiah and others},
+  booktitle={Conference on Robot Learning},
+  year={2021}
+}
+
+@article{zhu2020robosuite,
   title={robosuite: A Modular Simulation Framework and Benchmark for Robot Learning},
-  author={Yuke Zhu and Josiah Wong and Ajay Mandlekar and Roberto Mart\'{i}n-Mart\'{i}n and Abhishek Joshi and Kevin Lin and Abhiram Maddukuri and Soroush Nasiriany and Yifeng Zhu},
-  booktitle={arXiv preprint arXiv:2009.12293},
-  year={2020}
-}
-```
-```bibtex
-@inproceedings{robosuite2020,
-  title={robosuite: A modular simulation framework and benchmark for robot learning},
   author={Zhu, Yuke and Wong, Josiah and Mandlekar, Ajay and others},
-  booktitle={arXiv preprint arXiv:2009.12293},
+  journal={arXiv preprint arXiv:2009.12293},
   year={2020}
 }
 ```
-
-
-
-

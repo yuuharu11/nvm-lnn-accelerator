@@ -1,7 +1,9 @@
 # robomimic
 
-[robosuite](../robosuite/) 環境上でのロボット模倣学習フレームワーク。
+[robosuite](https://github.com/ARISE-Initiative/robosuite) 環境上でのロボット模倣学習フレームワーク。
 [ARISE Initiative](https://github.com/ARISE-Initiative) が開発・公開しており、本プロジェクトではこれをベースに **Liquid Neural Network (LNN)** を用いたポリシー学習を行っている。
+
+> 実験結果、量子化条件、98.8%という値の位置づけについては、リポジトリルートの [`docs/EXPERIMENTS.md`](../docs/EXPERIMENTS.md) を参照してください。データセット、NCP用JSON設定、学習済みモデル、評価CSVはGit管理されていません。
 
 > **公式リソース**: [Homepage](https://robomimic.github.io/) / [論文](https://arxiv.org/abs/2108.03298) / [公式ドキュメント](https://robomimic.github.io/docs/introduction/overview.html) / [GitHub](https://github.com/ARISE-Initiative/robomimic)
 
@@ -103,7 +105,7 @@ robomimic/
 
 ## 対応タスク・データセット
 
-`datasets/` 配下に以下のタスクのデモンストレーションデータが格納されている。
+実験スクリプトは以下のタスクを想定している。デモンストレーションデータ自体はGit管理されていないため、実行環境の`datasets/`以下などに別途配置する。
 
 | タスク | ディレクトリ | 説明 |
 |---|---|---|
