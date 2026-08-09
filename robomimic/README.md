@@ -1,6 +1,6 @@
 # robomimic
 
-[robosuite](https://github.com/ARISE-Initiative/robosuite) 環境上でのロボット模倣学習フレームワーク。
+[robosuite](https://github.com/ARISE-Initiative/robosuite)環境上で動作する、ロボット模倣学習フレームワークです。
 [ARISE Initiative](https://github.com/ARISE-Initiative) が開発・公開しており、本プロジェクトではこれをベースに **Liquid Neural Network (LNN)** を用いたポリシー学習を行っています。
 
 > 実験結果、量子化条件、98.8%という値の位置づけについては、リポジトリルートの [`docs/EXPERIMENTS.md`](../docs/EXPERIMENTS.md) を参照してください。データセット、NCP用JSON設定、学習済みモデル、評価CSVはGit管理されていません。
@@ -22,7 +22,7 @@ robomimicは、ロボット操作タスクにおけるオフラインの模倣�
 
 ### 本プロジェクト独自の拡張
 
-公式 robomimic に加え、以下のカスタム実装が追加されている。
+公式robomimicに加えて、以下のカスタム実装を追加しています。
 
 - **BC_LNN / BC_LNN_GMM**: Liquid Neural Network (CfC / LTC) を用いた Behavioral Cloning アルゴリズム
 - **`models/lnn/`**: CfC セル、LTC セル、量子化対応 LTC セル、ワイヤリング構成などの LNN モジュール群
@@ -134,7 +134,7 @@ robomimic/
 
 ### `myscript/`（本プロジェクト独自）
 
-タスクごとに学習・評価用のシェルスクリプトを整備。
+タスクごとに学習・評価用のシェルスクリプトを用意しています。
 
 | ディレクトリ | 内容 |
 |---|---|
@@ -155,11 +155,11 @@ robomimic/
 python robomimic/scripts/train.py --config <config.json>
 ```
 
-設定テンプレートは `robomimic/exps/` にアルゴリズムごとの JSON が用意されている（`bc.json`, `bc_lnn.json`, `bc_rnn.json`, `bcq.json` 等）。
-JSONファイルを書き換えることで学習時のモデル構造や設定（エポック数やバッチ数）などを変更することが可能。また、wandbやtensorboardのloggerにより学習を記録することも可能。
-基本的に設定を変えたいときはこのテンプレートを新たに作成して変更するか、train関数の引数を変更することで対応。
-デフォルトでは50epochごとにvalidationが行われ、チェックポイントパスが`/robomimic/bc_trained_models/`に保存される。なお、タスクの成功率が最もよいときに明示的にファイル名に記録される仕組みになっている。
-この頻度やタスクの推論回数は変更することが可能。
+設定テンプレートは`robomimic/exps/`にアルゴリズムごとのJSONとして用意しています（`bc.json`、`bc_rnn.json`、`bcq.json`など）。
+JSONファイルを編集すると、モデル構造、epoch数、batch sizeなどの学習設定を変更できます。W&BやTensorBoardを使った学習ログの記録にも対応しています。
+設定を変更する場合は、テンプレートを複製して編集するか、trainスクリプトの引数で上書きしてください。
+デフォルトでは50 epochごとにvalidationを実行し、チェックポイントを`robomimic/bc_trained_models/`に保存します。タスク成功率が最高となったチェックポイントは、ファイル名から識別できます。
+validationの頻度とrollout回数は設定から変更できます。
 
 ### 学習済みモデルの評価
 
@@ -169,7 +169,7 @@ python robomimic/scripts/run_trained_agent.py \
     --n_rollouts 50 \
     --horizon 400
 ```
-horizonは1回の推論の上限timestep数。これが長すぎるとうまく学習できていないときに推論時間が長くなってしまう。n_rolloutsは推論回数。今回の実験では100回としたが, 推論時間を短くしたい場合には小さくする。
+`horizon`は1 rolloutあたりの最大timestep数、`n_rollouts`はrollout回数です。本実験では100 rolloutsで評価しています。動作確認では`n_rollouts`を小さくすると評価時間を短縮できます。
 
 ### 量子化
 量子化はNCPに対応しています。各演算ブロックの入力や重みに対して、次の引数で個別に量子化を設定できます。
