@@ -1,6 +1,6 @@
 # セットアップガイド
 
-この文書では、リポジトリの中心である `robomimic/` をソースインストールする手順を示します。検証環境は Ubuntu 系 Linux、Python 3.10、MuJoCo の headless rendering です。
+この文書では、メイン実装の`robomimic/`をソースインストールする手順を示します。検証環境はUbuntu系Linux、Python 3.10、MuJoCoのheadless renderingです。
 
 ## 1. Conda環境
 

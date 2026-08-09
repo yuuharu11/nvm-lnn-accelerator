@@ -1,7 +1,7 @@
 # robomimic
 
 [robosuite](https://github.com/ARISE-Initiative/robosuite) 環境上でのロボット模倣学習フレームワーク。
-[ARISE Initiative](https://github.com/ARISE-Initiative) が開発・公開しており、本プロジェクトではこれをベースに **Liquid Neural Network (LNN)** を用いたポリシー学習を行っている。
+[ARISE Initiative](https://github.com/ARISE-Initiative) が開発・公開しており、本プロジェクトではこれをベースに **Liquid Neural Network (LNN)** を用いたポリシー学習を行っています。
 
 > 実験結果、量子化条件、98.8%という値の位置づけについては、リポジトリルートの [`docs/EXPERIMENTS.md`](../docs/EXPERIMENTS.md) を参照してください。データセット、NCP用JSON設定、学習済みモデル、評価CSVはGit管理されていません。
 
@@ -13,7 +13,7 @@
 
 ## 概要
 
-robomimic は、ロボット操作タスクにおけるオフラインの模倣学習・強化学習を行うためのフレームワークである。
+robomimicは、ロボット操作タスクにおけるオフラインの模倣学習・強化学習を行うためのフレームワークです。
 
 - **標準化されたデータセット**: robosuite 環境で収集された人間デモンストレーションデータ
 - **多数の学習アルゴリズム**: BC, BC-RNN, BC-Transformer, BCQ, CQL, IQL, TD3+BC, Diffusion Policy 等
@@ -88,7 +88,7 @@ robomimic/
 
 ## LNN モジュール（`models/lnn/`）
 
-本プロジェクトの中核である Liquid Neural Network の実装。
+本プロジェクトの中核となるLiquid Neural Networkの実装です。
 
 | ファイル | 内容 |
 |---|---|
@@ -105,7 +105,7 @@ robomimic/
 
 ## 対応タスク・データセット
 
-実験スクリプトは以下のタスクを想定している。デモンストレーションデータ自体はGit管理されていないため、実行環境の`datasets/`以下などに別途配置する。
+実験スクリプトは以下のタスクを想定しています。デモンストレーションデータは、実行環境の`datasets/`以下などに配置してください。
 
 | タスク | ディレクトリ | 説明 |
 |---|---|---|
@@ -172,7 +172,7 @@ python robomimic/scripts/run_trained_agent.py \
 horizonは1回の推論の上限timestep数。これが長すぎるとうまく学習できていないときに推論時間が長くなってしまう。n_rolloutsは推論回数。今回の実験では100回としたが, 推論時間を短くしたい場合には小さくする。
 
 ### 量子化
-量子化はNCPにのみ対応している。各演算ブロックの入力や重みに対して個別に量子化を行うことができ、それぞれ以下のようになっている。
+量子化はNCPに対応しています。各演算ブロックの入力や重みに対して、次の引数で個別に量子化を設定できます。
 | 引数 | ブロック |
 |---|---|
 | `--CAM_quantization` | CAMブロックの入力に対する量子化 |
@@ -183,17 +183,17 @@ horizonは1回の推論の上限timestep数。これが長すぎるとうまく�
 | `--ADC_quantization` | ADCを模したAD変換時に生じる量子化 |
 | `--DAC_quantization` | DACを模したDA変換時に生じる量子化 |
 
-なお、量子化にあたって範囲を事前に決定する必要がある部分に関してはキャリブレーションを行うことで決定した量子化範囲を用いる。これには以下の引数を設定する必要がある。
+量子化範囲を事前に決定するブロックでは、キャリブレーションから得た範囲を使用します。次の引数でキャリブレーション条件を設定できます。
 | 引数 | ブロック |
 |---|---|
 | `--calibration_times` | 推論前に行うキャリブレーションの回数 |
 | `--calibration_path` | キャリブレーション結果を保存した（する）パス |
 | `--calibration_percentile` | キャリブレーションの結果、クリッピングする範囲 |
 
-量子化を行うことで得られるモデルサイズの削減結果や精度低下などは`/robomimic/myscript/ipynb/quantization.ipynb`などで可視化・評価する。
+モデルサイズの削減量と成功率の変化は、`myscript/ipynb/quantization.ipynb`で可視化・評価できます。
 
 ### エラー注入
-エラー注入はNCPのMVMブロック（アナログCiM演算）にのみ対応している。CiMに保存することが想定される重みに対してデバイスエラーを模したガウシアンノイズ、シフトノイズを加えるというものである。具体的なコードは`/robomimic/myscript/eval/noise_injection/`を参照されたい。
+エラー注入はNCPのMVMブロック（アナログCiM演算）に対応しています。CiMに格納する重みに対して、デバイスエラーを模したGaussianノイズまたはshiftノイズを加えます。実行スクリプトは`myscript/eval/noise_injection/`を参照してください。
 | 引数 | ブロック |
 |---|---|
 | `--gaussian` | ガウシアンノイズの大きさ（std [n.s.]） |
