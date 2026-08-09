@@ -1,7 +1,9 @@
 # robomimic
 
-[robosuite](../robosuite/) 環境上でのロボット模倣学習フレームワーク。
-[ARISE Initiative](https://github.com/ARISE-Initiative) が開発・公開しており、本プロジェクトではこれをベースに **Liquid Neural Network (LNN)** を用いたポリシー学習を行っている。
+[robosuite](https://github.com/ARISE-Initiative/robosuite)環境上で動作するロボット模倣学習フレームワークである。
+[ARISE Initiative](https://github.com/ARISE-Initiative)が開発・公開しており、本プロジェクトではこれをベースに**Liquid Neural Network（LNN）**を用いたポリシー学習を行う。
+
+> 実験結果、量子化条件、98.8%という値の位置づけについては、リポジトリルートの[`docs/EXPERIMENTS.md`](../docs/EXPERIMENTS.md)を参照すること。データセット、NCP用JSON設定、学習済みモデル、評価CSVはGit管理の対象外である。
 
 > **公式リソース**: [Homepage](https://robomimic.github.io/) / [論文](https://arxiv.org/abs/2108.03298) / [公式ドキュメント](https://robomimic.github.io/docs/introduction/overview.html) / [GitHub](https://github.com/ARISE-Initiative/robomimic)
 
@@ -11,7 +13,7 @@
 
 ## 概要
 
-robomimic は、ロボット操作タスクにおけるオフラインの模倣学習・強化学習を行うためのフレームワークである。
+robomimicは、ロボット操作タスクにおけるオフラインの模倣学習・強化学習を行うためのフレームワークである。
 
 - **標準化されたデータセット**: robosuite 環境で収集された人間デモンストレーションデータ
 - **多数の学習アルゴリズム**: BC, BC-RNN, BC-Transformer, BCQ, CQL, IQL, TD3+BC, Diffusion Policy 等
@@ -20,7 +22,7 @@ robomimic は、ロボット操作タスクにおけるオフラインの模倣�
 
 ### 本プロジェクト独自の拡張
 
-公式 robomimic に加え、以下のカスタム実装が追加されている。
+公式robomimicに加えて、以下のカスタム実装を追加している。
 
 - **BC_LNN / BC_LNN_GMM**: Liquid Neural Network (CfC / LTC) を用いた Behavioral Cloning アルゴリズム
 - **`models/lnn/`**: CfC セル、LTC セル、量子化対応 LTC セル、ワイヤリング構成などの LNN モジュール群
@@ -86,7 +88,7 @@ robomimic/
 
 ## LNN モジュール（`models/lnn/`）
 
-本プロジェクトの中核である Liquid Neural Network の実装。
+本プロジェクトの中核となるLiquid Neural Networkの実装である。
 
 | ファイル | 内容 |
 |---|---|
@@ -103,7 +105,7 @@ robomimic/
 
 ## 対応タスク・データセット
 
-`datasets/` 配下に以下のタスクのデモンストレーションデータが格納されている。
+実験スクリプトは以下のタスクを想定している。デモンストレーションデータは、実行環境の`datasets/`以下などに配置する。
 
 | タスク | ディレクトリ | 説明 |
 |---|---|---|
@@ -132,7 +134,7 @@ robomimic/
 
 ### `myscript/`（本プロジェクト独自）
 
-タスクごとに学習・評価用のシェルスクリプトを整備。
+タスクごとに学習・評価用のシェルスクリプトを用意している。
 
 | ディレクトリ | 内容 |
 |---|---|
@@ -153,11 +155,11 @@ robomimic/
 python robomimic/scripts/train.py --config <config.json>
 ```
 
-設定テンプレートは `robomimic/exps/` にアルゴリズムごとの JSON が用意されている（`bc.json`, `bc_lnn.json`, `bc_rnn.json`, `bcq.json` 等）。
-JSONファイルを書き換えることで学習時のモデル構造や設定（エポック数やバッチ数）などを変更することが可能。また、wandbやtensorboardのloggerにより学習を記録することも可能。
-基本的に設定を変えたいときはこのテンプレートを新たに作成して変更するか、train関数の引数を変更することで対応。
-デフォルトでは50epochごとにvalidationが行われ、チェックポイントパスが`/robomimic/bc_trained_models/`に保存される。なお、タスクの成功率が最もよいときに明示的にファイル名に記録される仕組みになっている。
-この頻度やタスクの推論回数は変更することが可能。
+設定テンプレートは`robomimic/exps/`にアルゴリズムごとのJSONとして用意している（`bc.json`、`bc_rnn.json`、`bcq.json`など）。
+JSONファイルを編集すると、モデル構造、epoch数、batch sizeなどの学習設定を変更できる。W&BやTensorBoardを使った学習ログの記録にも対応している。
+設定を変更する場合は、テンプレートを複製して編集するか、trainスクリプトの引数で上書きする。
+デフォルトでは50 epochごとにvalidationを実行し、チェックポイントを`robomimic/bc_trained_models/`に保存する。タスク成功率が最高となったチェックポイントは、ファイル名から識別できる。
+validationの頻度とrollout回数は設定から変更できる。
 
 ### 学習済みモデルの評価
 
@@ -167,10 +169,10 @@ python robomimic/scripts/run_trained_agent.py \
     --n_rollouts 50 \
     --horizon 400
 ```
-horizonは1回の推論の上限timestep数。これが長すぎるとうまく学習できていないときに推論時間が長くなってしまう。n_rolloutsは推論回数。今回の実験では100回としたが, 推論時間を短くしたい場合には小さくする。
+`horizon`は1 rolloutあたりの最大timestep数、`n_rollouts`はrollout回数である。本実験では100 rolloutsで評価している。動作確認では`n_rollouts`を小さくすると評価時間を短縮できる。
 
 ### 量子化
-量子化はNCPにのみ対応している。各演算ブロックの入力や重みに対して個別に量子化を行うことができ、それぞれ以下のようになっている。
+量子化はNCPに対応している。各演算ブロックの入力や重みに対して、次の引数で個別に量子化を設定できる。
 | 引数 | ブロック |
 |---|---|
 | `--CAM_quantization` | CAMブロックの入力に対する量子化 |
@@ -181,17 +183,17 @@ horizonは1回の推論の上限timestep数。これが長すぎるとうまく�
 | `--ADC_quantization` | ADCを模したAD変換時に生じる量子化 |
 | `--DAC_quantization` | DACを模したDA変換時に生じる量子化 |
 
-なお、量子化にあたって範囲を事前に決定する必要がある部分に関してはキャリブレーションを行うことで決定した量子化範囲を用いる。これには以下の引数を設定する必要がある。
+量子化範囲を事前に決定するブロックでは、キャリブレーションから得た範囲を使用する。次の引数でキャリブレーション条件を設定できる。
 | 引数 | ブロック |
 |---|---|
 | `--calibration_times` | 推論前に行うキャリブレーションの回数 |
 | `--calibration_path` | キャリブレーション結果を保存した（する）パス |
 | `--calibration_percentile` | キャリブレーションの結果、クリッピングする範囲 |
 
-量子化を行うことで得られるモデルサイズの削減結果や精度低下などは`/robomimic/myscript/ipynb/quantization.ipynb`などで可視化・評価する。
+モデルサイズの削減量と成功率の変化は、`myscript/ipynb/quantization.ipynb`で可視化・評価できる。
 
 ### エラー注入
-エラー注入はNCPのMVMブロック（アナログCiM演算）にのみ対応している。CiMに保存することが想定される重みに対してデバイスエラーを模したガウシアンノイズ、シフトノイズを加えるというものである。具体的なコードは`/robomimic/myscript/eval/noise_injection/`を参照されたい。
+エラー注入はNCPのMVMブロック（アナログCiM演算）に対応している。CiMに格納する重みに対して、デバイスエラーを模したGaussianノイズまたはshiftノイズを加える。実行スクリプトは`myscript/eval/noise_injection/`を参照すること。
 | 引数 | ブロック |
 |---|---|
 | `--gaussian` | ガウシアンノイズの大きさ（std [n.s.]） |

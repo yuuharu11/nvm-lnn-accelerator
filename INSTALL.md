@@ -1,150 +1,132 @@
-# 環境構築ガイド — LTC 学習 (Robomimic / Robosuite)
+# セットアップガイド
 
-## クイックスタート
+本書では、メイン実装の`robomimic/`をソースインストールする手順を示す。検証環境はUbuntu系Linux、Python 3.10、MuJoCoのheadless renderingである。
 
-### 1. Miniconda のインストール
+## 1. Conda環境
 
 ```bash
-apt install wget
-wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh -O /tmp/miniconda.sh
-bash /tmp/miniconda.sh -b -p $HOME/miniconda3
-$HOME/miniconda3/bin/conda init bash
-source $HOME/.bashrc && conda --version
+conda create -n lnn-control python=3.10
+conda activate lnn-control
 ```
 
-### 2. Conda 環境の作成
+## 2. システム依存ライブラリ
 
 ```bash
-conda create -n robomimic_venv python=3.10
-conda activate robomimic_venv
+sudo apt update
+sudo apt install -y \
+  libgl1 libglib2.0-0 libsm6 libxext6 libxrender-dev libgomp1 \
+  libegl1-mesa libegl1-mesa-dev libgles2-mesa-dev libosmesa6-dev
 ```
 
-### 3. 依存ライブラリのインストール
+OSやコンテナによってパッケージ名が異なる場合がある。
+
+## 3. Python依存関係
+
+リポジトリルートから実行する。
 
 ```bash
-# システムライブラリ
-apt update
-apt install -y libgl1-mesa-glx libglib2.0-0 libsm6 libxext6 libxrender-dev libgomp1
-
-# EGL（GPU 描画 — /dev/dri が存在する場合に推奨）
-apt install -y libegl1-mesa libegl1-mesa-dev libgles2-mesa-dev
-
-# OSMesa（CPU 描画 — フォールバック用）
-apt install -y libosmesa6-dev
+pip install -r requirements.txt
+pip install -e ./robomimic
 ```
 
-### 3.1 OSMesa 描画用の libstdc++ 互換性修正
+`robosuite` を別途ソースから利用する場合：
 
 ```bash
-# 方法 1: conda の libstdc++ を更新（推奨）
+git clone https://github.com/ARISE-Initiative/robosuite.git ../robosuite
+pip install -e ../robosuite
+```
+
+データセットや既存チェックポイントとの互換性を優先する場合は、それらを作成したときと同じrobosuiteバージョンを使用する。
+
+## 4. Headless rendering
+
+GPU / EGLを使う場合：
+
+```bash
+export MUJOCO_GL=egl
+export PYOPENGL_PLATFORM=egl
+```
+
+CPU / OSMesaを使う場合：
+
+```bash
+export MUJOCO_GL=osmesa
+export PYOPENGL_PLATFORM=osmesa
+```
+
+Conda環境内の`libstdc++`が古い場合は次を実行する。
+
+```bash
 conda install -c conda-forge libstdcxx-ng
-
-# 方法 2: システムライブラリを優先する（代替）
-# ~/.bashrc に追記:
-echo 'export LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH' >> ~/.bashrc
-source ~/.bashrc
 ```
 
-### 4. Robomimic と Robosuite のソースインストール
+## 5. インストール確認
 
 ```bash
-# robomimic のインストール
-cd /work/robosuite/robomimic
-pip install -e .
-
-# robosuite のインストール
-cd /work/robosuite
-pip install -e .
+python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
+python -c "import robomimic; print(robomimic.__version__)"
+python -c "import robosuite; print(robosuite.__version__)"
 ```
 
-### 5. インストールの確認
+LNN実装のimport確認：
 
 ```bash
-# PyTorch の確認
-python -c "import torch; print('PyTorch version:', torch.__version__); print('CUDA available:', torch.cuda.is_available())"
-
-# robosuite の確認
-python -c "import robosuite; print('Robosuite version:', robosuite.__version__)"
-
-# ncps の確認
-python -c "import ncps; print('NCP/LTC imported successfully')"
+python -c "from robomimic.models.lnn.ltc import LTC; print('LTC import OK')"
 ```
 
-## 代替: フルインストール
+## 6. データと出力パス
 
-オプションパッケージを含むすべての依存をインストールする場合:
+データセット、学習済みモデル、キャリブレーションログ、評価CSVはGit管理の対象外である。既存のシェルスクリプトには研究環境由来の`/work/robomimic/...`絶対パスが含まれるため、最低限、次の変数を環境に合わせて変更する。
+
+- `DATASET_PATH`
+- `MODEL_DIR`
+- `CSV_BASE`または`OUT_ROOT`
+- `LOG_PATH`または`LOG_ROOT`
+
+例：
 
 ```bash
-pip install -r requirements_full.txt
+rg -n '/work/' robomimic/myscript
+```
+
+## 7. 学習と評価
+
+学習：
+
+```bash
+python robomimic/robomimic/scripts/train.py --config /path/to/config.json
+```
+
+評価：
+
+```bash
+python robomimic/robomimic/scripts/run_trained_agent.py \
+  --agent /path/to/model.pth \
+  --dataset_path /path/to/dataset.hdf5 \
+  --n_rollouts 100 \
+  --horizon 400
+```
+
+利用可能な引数は次のコマンドで確認できる。
+
+```bash
+python robomimic/robomimic/scripts/run_trained_agent.py --help
 ```
 
 ## トラブルシューティング
 
-### 問題: robosuite の ModuleNotFoundError
+### `ModuleNotFoundError: robomimic`
 
-**対処:**
-```bash
-export PYTHONPATH="/work/robosuite:$PYTHONPATH"
-```
+リポジトリルートで`pip install -e ./robomimic`を再実行し、現在のConda環境にインストールされたことを確認する。
 
-または `.bashrc` に追記して恒久化:
-```bash
-echo 'export PYTHONPATH="/work/robosuite:$PYTHONPATH"' >> ~/.bashrc
-source ~/.bashrc
-```
+### `ModuleNotFoundError: robosuite`
 
-### 問題: CUDA バージョンの不一致
+robosuiteをインストールするか、互換性のあるソースツリーをeditable installする。恒久的な`PYTHONPATH`追加よりeditable installを推奨する。
 
-**対処:**
-CUDA バージョンを確認:
-```bash
-nvidia-smi
-```
+### EGL / OSMesaエラー
 
-対応する PyTorch バージョンを https://pytorch.org/get-started/locally/ からインストールしてください。
+`MUJOCO_GL`と`PYOPENGL_PLATFORM`を同じbackendに揃える。GPUコンテナでは`/dev/dri`または必要なNVIDIAデバイスが公開されていることも確認する。
 
-### 問題: EGL / OSMesa 描画エラー
+### CUDAバージョン不一致
 
-**対処 1: EGL + GPU を使用（推奨 — 高速）**
-```bash
-# DRI デバイスが利用可能か確認
-ls -la /dev/dri/  # renderD128, card0 等が表示されるはず
-
-# EGL 用の環境変数を設定
-export MUJOCO_GL=egl
-export PYOPENGL_PLATFORM=egl
-
-# ~/.bashrc に追記して恒久化
-echo 'export MUJOCO_GL=egl' >> ~/.bashrc
-echo 'export PYOPENGL_PLATFORM=egl' >> ~/.bashrc
-source ~/.bashrc
-
-# 動作確認
-python -c "import os; os.environ['MUJOCO_GL']='egl'; os.environ['PYOPENGL_PLATFORM']='egl'; import mujoco; print('✅ EGL OK - GPU rendering enabled')"
-```
-
-**対処 2: OSMesa を使用（ソフトウェア描画 — 低速だがどこでも動作）**
-```bash
-# OSMesa のインストール
-apt install -y libosmesa6-dev
-
-# 互換性のため libstdc++ を更新
-conda install -c conda-forge libstdcxx-ng
-
-# 環境変数を設定
-export MUJOCO_GL=osmesa
-export PYOPENGL_PLATFORM=osmesa
-
-# 動作確認
-python -c "import os; os.environ['MUJOCO_GL']='osmesa'; os.environ['PYOPENGL_PLATFORM']='osmesa'; import mujoco; print('✅ OSMesa OK - CPU rendering')"
-```
-
-**対処 3: 描画なしモード（カメラ観測を使わない学習向け）**
-```python
-env = suite.make(
-    "Lift",
-    has_renderer=False,
-    has_offscreen_renderer=False,
-    use_camera_obs=False,
-)
-```
+`nvidia-smi`と`python -c "import torch; print(torch.version.cuda)"`を比較し、PyTorch公式の対応ビルドをインストールする。
