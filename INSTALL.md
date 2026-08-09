@@ -1,6 +1,6 @@
 # セットアップガイド
 
-この文書では、メイン実装の`robomimic/`をソースインストールする手順を示します。検証環境はUbuntu系Linux、Python 3.10、MuJoCoのheadless renderingです。
+本書では、メイン実装の`robomimic/`をソースインストールする手順を示す。検証環境はUbuntu系Linux、Python 3.10、MuJoCoのheadless renderingである。
 
 ## 1. Conda環境
 
@@ -18,11 +18,11 @@ sudo apt install -y \
   libegl1-mesa libegl1-mesa-dev libgles2-mesa-dev libosmesa6-dev
 ```
 
-OSやコンテナによってパッケージ名が異なる場合があります。
+OSやコンテナによってパッケージ名が異なる場合がある。
 
 ## 3. Python依存関係
 
-リポジトリルートから実行します。
+リポジトリルートから実行する。
 
 ```bash
 pip install -r requirements.txt
@@ -36,7 +36,7 @@ git clone https://github.com/ARISE-Initiative/robosuite.git ../robosuite
 pip install -e ../robosuite
 ```
 
-使用するデータセットや既存チェックポイントとの互換性を優先する場合は、それらを作成したときと同じrobosuiteバージョンを使用してください。
+データセットや既存チェックポイントとの互換性を優先する場合は、それらを作成したときと同じrobosuiteバージョンを使用する。
 
 ## 4. Headless rendering
 
@@ -54,7 +54,7 @@ export MUJOCO_GL=osmesa
 export PYOPENGL_PLATFORM=osmesa
 ```
 
-Conda環境内の`libstdc++`が古い場合は次を試します。
+Conda環境内の`libstdc++`が古い場合は次を実行する。
 
 ```bash
 conda install -c conda-forge libstdcxx-ng
@@ -76,7 +76,7 @@ python -c "from robomimic.models.lnn.ltc import LTC; print('LTC import OK')"
 
 ## 6. データと出力パス
 
-データセット、学習済みモデル、キャリブレーションログ、評価CSVはGit管理されていません。既存のシェルスクリプトには研究環境由来の`/work/robomimic/...`絶対パスが含まれるため、最低限、次の変数を環境に合わせて変更してください。
+データセット、学習済みモデル、キャリブレーションログ、評価CSVはGit管理の対象外である。既存のシェルスクリプトには研究環境由来の`/work/robomimic/...`絶対パスが含まれるため、最低限、次の変数を環境に合わせて変更する。
 
 - `DATASET_PATH`
 - `MODEL_DIR`
@@ -107,7 +107,7 @@ python robomimic/robomimic/scripts/run_trained_agent.py \
   --horizon 400
 ```
 
-利用可能な引数は次で確認できます。
+利用可能な引数は次のコマンドで確認できる。
 
 ```bash
 python robomimic/robomimic/scripts/run_trained_agent.py --help
@@ -117,16 +117,16 @@ python robomimic/robomimic/scripts/run_trained_agent.py --help
 
 ### `ModuleNotFoundError: robomimic`
 
-リポジトリルートで`pip install -e ./robomimic`を再実行し、現在のConda環境にインストールされたことを確認します。
+リポジトリルートで`pip install -e ./robomimic`を再実行し、現在のConda環境にインストールされたことを確認する。
 
 ### `ModuleNotFoundError: robosuite`
 
-robosuiteをインストールするか、互換性のあるソースツリーをeditable installしてください。恒久的な`PYTHONPATH`追加よりeditable installを推奨します。
+robosuiteをインストールするか、互換性のあるソースツリーをeditable installする。恒久的な`PYTHONPATH`追加よりeditable installを推奨する。
 
 ### EGL / OSMesaエラー
 
-`MUJOCO_GL`と`PYOPENGL_PLATFORM`を同じbackendに揃えます。GPUコンテナでは`/dev/dri`または必要なNVIDIAデバイスが公開されていることも確認してください。
+`MUJOCO_GL`と`PYOPENGL_PLATFORM`を同じbackendに揃える。GPUコンテナでは`/dev/dri`または必要なNVIDIAデバイスが公開されていることも確認する。
 
 ### CUDAバージョン不一致
 
-`nvidia-smi`と`python -c "import torch; print(torch.version.cuda)"`を比較し、PyTorch公式の対応ビルドをインストールしてください。
+`nvidia-smi`と`python -c "import torch; print(torch.version.cuda)"`を比較し、PyTorch公式の対応ビルドをインストールする。

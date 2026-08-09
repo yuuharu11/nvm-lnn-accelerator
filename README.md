@@ -1,6 +1,6 @@
 # Hardware-Aware Liquid Neural Policies
 
-Liquid Neural Network（LNN）を用いたロボット模倣学習と、量子化・デバイス誤差に対する評価のための研究コードです。MuJoCo / robosuite の操作タスクを robomimic 上で学習し、LTC / CfC / NCP ポリシーの精度、モデル規模、ハードウェア制約下の頑健性を比較します。
+Liquid Neural Network（LNN）を用いたロボット模倣学習と、量子化・デバイス誤差に対する評価のための研究コードである。MuJoCo / robosuiteの操作タスクをrobomimic上で学習し、LTC / CfC / NCPポリシーの精度、モデル規模、ハードウェア制約下の頑健性を比較する。
 
 ## このリポジトリで扱うこと
 
@@ -10,7 +10,7 @@ Liquid Neural Network（LNN）を用いたロボット模倣学習と、量子�
 - ReRAM CiM を想定した Gaussian / shift error injection
 - ニューロン数、成功率、メモリ容量の比較と可視化
 
-現在、研究の中心となる実装は [`robomimic/`](robomimic/) にあります。`liquid_time-constant_networks/` は初期検証用の独立した実装です。
+研究の中心となる実装は[`robomimic/`](robomimic/)にある。`liquid_time-constant_networks/`は初期検証用の独立した実装である。
 
 ## リポジトリ構成
 
@@ -35,11 +35,11 @@ Liquid Neural Network（LNN）を用いたロボット模倣学習と、量子�
     └── ...                  # 初期の LTC / NCP 実験コード
 ```
 
-外部の robosuite ソースとデータセット、学習済みモデル、評価CSVはリポジトリに含まれません。実行時に別途用意し、各スクリプト内の `/work/...` パスを環境に合わせて変更してください。
+外部のrobosuiteソース、データセット、学習済みモデル、評価CSVはリポジトリに含まれない。実行時に別途用意し、各スクリプト内の`/work/...`パスを環境に合わせて変更する。
 
 ## クイックスタート
 
-詳細は [`INSTALL.md`](INSTALL.md) を参照してください。
+詳細は[`INSTALL.md`](INSTALL.md)を参照すること。
 
 ```bash
 conda create -n lnn-control python=3.10
@@ -65,11 +65,11 @@ python robomimic/robomimic/scripts/run_trained_agent.py \
   --horizon 400
 ```
 
-上記はrobomimic自体の起動確認用です。LNN実験では、[`robomimic/myscript/train/`](robomimic/myscript/train/) のタスク別スクリプトが参照するNCP用JSONを実行環境に用意してください。これらのスクリプトには研究環境由来の絶対パスが含まれるため、実行前にデータセットと設定ファイルのパスを変更します。
+上記はrobomimic自体の起動確認用である。LNN実験では、[`robomimic/myscript/train/`](robomimic/myscript/train/)のタスク別スクリプトが参照するNCP用JSONを実行環境に用意する。これらのスクリプトには研究環境由来の絶対パスが含まれるため、実行前にデータセットと設定ファイルのパスを変更する。
 
 ## 量子化実験
 
-量子化は NCP / LTC セルの演算ブロックごとに指定できます。
+量子化はNCP / LTCセルの演算ブロックごとに指定できる。
 
 | 引数 | 対象 |
 |---|---|
@@ -81,17 +81,17 @@ python robomimic/robomimic/scripts/run_trained_agent.py \
 | `--ADC_quantization` | AD 変換 |
 | `--DAC_quantization` | DA 変換 |
 
-現行の提案構成は、Weight / LUT / CAM / ADC が 6-bit、SRAM / ReRAM / DAC が 8-bitです。評価スクリプトは [`robomimic/myscript/eval/quantize/`](robomimic/myscript/eval/quantize/) にあります。
+現行の提案構成は、Weight / LUT / CAM / ADCが6-bit、SRAM / ReRAM / DACが8-bitである。評価スクリプトは[`robomimic/myscript/eval/quantize/`](robomimic/myscript/eval/quantize/)にある。
 
-結果の定義、98.8%という値の位置づけ、旧実験との差は [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md) にまとめています。
+結果の定義、98.8%という値の位置づけ、旧実験との差は[`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md)にまとめている。
 
 ## 結果を読む際の注意
 
-- 成功率は原則100 rolloutsで評価しています。
-- ノートブックの集計値は、CSV中の成功率上位10行の平均です。
-- 256-unitの98.8%は単一ブロックの量子化感度分析で得られた値であり、全ブロックを同時に量子化した提案構成の値ではありません。
-- データセット、チェックポイント、rollout seed、標準化方式が異なる実験値を直接比較しないでください。
-- 掲載値は各分析ノートブックの保存出力に基づきます。再評価時は対応するCSV、モデル、データセットを同じ実験IDで管理してください。
+- 成功率は原則100 rolloutsで評価している。
+- ノートブックの集計値は、CSV中の成功率上位10行の平均である。
+- 256-unitの98.8%は単一ブロックの量子化感度分析で得られた値であり、全ブロックを同時に量子化した提案構成の値ではない。
+- データセット、チェックポイント、rollout seed、標準化方式が異なる実験値は直接比較しない。
+- 掲載値は各分析ノートブックの保存出力に基づく。再評価時は対応するCSV、モデル、データセットを同じ実験IDで管理する。
 
 ## 主要ドキュメント
 
@@ -106,7 +106,7 @@ python robomimic/robomimic/scripts/run_trained_agent.py \
 - [robosuite](https://github.com/ARISE-Initiative/robosuite)
 - [ncps](https://github.com/mlech26l/ncps)
 
-各サブプロジェクト由来のコードには、それぞれのライセンスが適用されます。robomimic由来部分については [`robomimic/LICENSE`](robomimic/LICENSE) を参照してください。
+各サブプロジェクト由来のコードには、それぞれのライセンスが適用される。robomimic由来部分については[`robomimic/LICENSE`](robomimic/LICENSE)を参照すること。
 
 ## 引用
 
