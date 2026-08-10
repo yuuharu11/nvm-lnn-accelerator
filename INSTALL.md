@@ -74,7 +74,25 @@ LNN実装のimport確認：
 python -c "from robomimic.models.lnn.ltc import LTC; print('LTC import OK')"
 ```
 
-## 6. データと出力パス
+## 6. Jupyter kernel
+
+分析notebookを使用する場合は、notebook用の依存関係をインストールし、現在のConda環境をJupyter kernelとして登録する。
+
+```bash
+conda activate lnn-control
+pip install -r requirements-notebook.txt
+python -m ipykernel install --user \
+  --name lnn-control \
+  --display-name "LNN Control (Python 3.10)"
+```
+
+JupyterLabまたはVS Codeでnotebookを開き、`LNN Control (Python 3.10)`を選択する。登録状態は次のコマンドで確認できる。
+
+```bash
+jupyter kernelspec list
+```
+
+## 7. データと出力パス
 
 データセット、学習済みモデル、キャリブレーションログ、評価CSVはGit管理の対象外である。既存のシェルスクリプトには研究環境由来の`/work/robomimic/...`絶対パスが含まれるため、最低限、次の変数を環境に合わせて変更する。
 
@@ -89,7 +107,7 @@ python -c "from robomimic.models.lnn.ltc import LTC; print('LTC import OK')"
 rg -n '/work/' robomimic/myscript
 ```
 
-## 7. 学習と評価
+## 8. 学習と評価
 
 学習：
 
