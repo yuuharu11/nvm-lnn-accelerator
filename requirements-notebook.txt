@@ -1,0 +1,7 @@
+# Dependencies required to run the analysis notebooks.
+ipykernel>=6.29,<7
+jupyterlab>=4.2,<5
+matplotlib>=3.8,<4
+numpy>=1.26,<3
+pandas>=2.2,<3
+seaborn>=0.13,<1

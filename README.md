@@ -100,6 +100,8 @@ python robomimic/robomimic/scripts/run_trained_agent.py \
 - [`robomimic/README.md`](robomimic/README.md)：robomimic拡張の詳細
 - [`liquid_time-constant_networks/README.md`](liquid_time-constant_networks/README.md)：初期実装
 
+分析notebookを実行する場合は、`requirements-notebook.txt`をインストールしてJupyter kernelを登録する。詳細は[`INSTALL.md`](INSTALL.md#6-jupyter-kernel)を参照すること。
+
 ## ベースとなるプロジェクト
 
 - [robomimic](https://github.com/ARISE-Initiative/robomimic)
