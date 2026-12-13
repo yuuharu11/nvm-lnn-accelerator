@@ -37,6 +37,7 @@ for SEED in "${SEEDS[@]}"; do
       DATA_TYPE_DIR=$(dirname "$DATA_PATH")
       DATASET_NAME=$(basename "$DATA_TYPE_DIR")
       
+      WANDB_NAME="ncp_u${UNIT}_seed${SEED}_${DATASET_NAME}"
       EXP_NAME="lift/ncp-post/${DATASET_NAME}/unit${UNIT}/seed${SEED}"
       
       echo "[$COUNT/$TOTAL] 🌱 Starting: seed=$SEED, dataset=$DATASET_NAME, unit=$UNIT"

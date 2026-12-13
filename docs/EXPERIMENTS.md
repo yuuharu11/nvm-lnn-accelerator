@@ -25,25 +25,28 @@
 
 ## 現行の提案量子化構成
 
-`robomimic/myscript/eval/quantize/lift_all_quantize_u{64,128,256}.sh`に記録された設定：
+| Block | Bits | 量子化する値 |
+|---|---:|---|
+| Weight / CiM | 6 | ReRAM クロスバーの重み |
+| LUT | 6 | sigmoid LUT の出力 |
+| CAM | 6 | ニューロン状態（CAM の検索キー） |
+| DAC | 6 | LUT 出力をクロスバーへ入力する値 |
+| ADC | 8 | クロスバーの積和出力 |
+| SRAM | 8 | 状態バッファ |
+| ReRAM | 8 | デジタル ReRAM に格納するパラメータ |
 
-| Block | Bits |
-|---|---:|
-| Weight / CiM | 6 |
-| LUT | 6 |
-| CAM | 6 |
-| ADC | 6 |
-| SRAM | 8 |
-| ReRAM | 8 |
-| DAC | 8 |
+DAC は 6-bit の LUT 出力をそのままクロスバーに入力するため、LUT / CAM と同じ 6-bit にそろえている。ADC は積和の結果を 8-bit の SRAM / ReRAM 側へ戻すため、8-bit とする（実装：[`ltc_cell.py`](../robomimic/robomimic/models/lnn/cells/ltc_cell.py)）。
 
-その他の主な条件：
+> 以前の `lift_all_quantize_u{64,128,256}.sh` は ADC=6 / DAC=8 になっていたが、下表の値を出した誤差注入スクリプト（ADC=8 / DAC=6）と食い違っていたため、ADC=8 / DAC=6 に修正した。ADC=6 / DAC=8 で実行した結果は、どの notebook でも集計されていない。
 
-- calibration runs：3
+下表の値を出した誤差注入スクリプト（`noise-injection/gaussian/`）の条件：
+
+- calibration rollouts：1（`calibration_times 1`）
 - clipping percentile：99.9
-- rollouts：100
-- horizon：400
-- `LNN_standardization`用モデルおよびキャリブレーションログを使用
+- ReRAM セルあたりのビット数：3（`cell_bits 3`）
+- rollouts：100、horizon：400、rollout seed：0
+
+`reproduce/config.sh` の既定値はこの条件に合わせている。
 
 ## 提案構成の保存済み成功率
 
@@ -105,13 +108,18 @@ shift error系列の`0.00`では、128-unitが98.5%、256-unitが97.9%である�
 
 | Item | 旧系列 | 現行系列 |
 |---|---|---|
-| Dataset example | `low_dim_v15_5.hdf5` | `low_dim_v15_8/9.hdf5` |
 | Model directory | `trained_models/lift/u*` | `trained_models/LNN/u*` |
 | Calibration | 通常版 | `LNN_standardization` |
 | Joint quantization | `5-4-5` | `6-6-6` |
 | Example rollout seed | 0 | 0または1（unit別スクリプト依存） |
 
-成功率の差を量子化だけの効果として扱うには、同じdataset、checkpoint、rollout seed、calibration logで非量子化と量子化を再評価する必要がある。
+成功率の差を量子化だけの効果として扱うには、同じcheckpoint、rollout seed、calibration logで非量子化と量子化を再評価する必要がある。
+
+### `low_dim_v15_N.hdf5` について
+
+研究時の評価スクリプトでは、`--dataset_path` にスクリプトごとに異なる `low_dim_v15_N.hdf5` を指定している。ただし、`run_trained_agent.py` の `--dataset_path` は**ロールアウトの軌跡を書き出す出力先**であり、評価の入力ではない（ファイルは `"w"` モードで開かれる）。番号が違うのは並列実行で上書きしないためであり、評価条件の違いではない。
+
+この指定は、学習データと同じディレクトリに書き込むため、誤って `low_dim_v15.hdf5` を指定すると学習データを上書きしてしまう。`reproduce/eval.sh` では `--dataset_path` を指定しない。
 
 ## 量子化結果の可視化
 

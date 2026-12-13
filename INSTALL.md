@@ -1,15 +1,30 @@
 # セットアップガイド
 
-本書では、メイン実装の`robomimic/`をソースインストールする手順を示す。検証環境はUbuntu系Linux、Python 3.10、MuJoCoのheadless renderingである。
+実験は、NVIDIA GPU を搭載した Linux 環境（Python 3.10、PyTorch 2.9、MuJoCo 3.3、robosuite 1.5.1）で行いました。MuJoCo は画面なし（headless）で描画します。
 
-## 1. Conda環境
+## 1. リポジトリの取得
+
+robosuite は Git のサブモジュールとして、論文の実験と同じ v1.5.1 に固定しています。クローンするときは `--recursive` を付けてください。
+
+```bash
+git clone --recursive https://github.com/yuuharu11/nvm-lnn-accelerator.git
+cd nvm-lnn-accelerator
+```
+
+`--recursive` を付けずにクローンした場合は、次のコマンドで取得できます。
+
+```bash
+git submodule update --init
+```
+
+## 2. Conda 環境
 
 ```bash
 conda create -n lnn-control python=3.10
 conda activate lnn-control
 ```
 
-## 2. システム依存ライブラリ
+## 3. システム依存ライブラリ
 
 ```bash
 sudo apt update
@@ -18,133 +33,103 @@ sudo apt install -y \
   libegl1-mesa libegl1-mesa-dev libgles2-mesa-dev libosmesa6-dev
 ```
 
-OSやコンテナによってパッケージ名が異なる場合がある。
+OS やコンテナによって、パッケージ名が異なる場合があります。
 
-## 3. Python依存関係
+## 4. Python 依存関係
 
-リポジトリルートから実行する。
+リポジトリのルートで実行します。
 
 ```bash
 pip install -r requirements.txt
+pip install -e ./robosuite
 pip install -e ./robomimic
 ```
 
-`robosuite` を別途ソースから利用する場合：
+`requirements.txt` は実験環境のパッケージ一覧です。PyTorch は CUDA 12 系のビルド（`torch==2.9.0`）を前提にしています。CUDA のバージョンが異なる場合は、先に [PyTorch 公式の手順](https://pytorch.org/get-started/locally/) で対応するビルドを入れてください。
 
-```bash
-git clone https://github.com/ARISE-Initiative/robosuite.git ../robosuite
-pip install -e ../robosuite
-```
+## 5. Headless rendering
 
-データセットや既存チェックポイントとの互換性を優先する場合は、それらを作成したときと同じrobosuiteバージョンを使用する。
-
-## 4. Headless rendering
-
-GPU / EGLを使う場合：
+GPU（EGL）を使う場合：
 
 ```bash
 export MUJOCO_GL=egl
 export PYOPENGL_PLATFORM=egl
 ```
 
-CPU / OSMesaを使う場合：
+CPU（OSMesa）を使う場合：
 
 ```bash
 export MUJOCO_GL=osmesa
 export PYOPENGL_PLATFORM=osmesa
 ```
 
-Conda環境内の`libstdc++`が古い場合は次を実行する。
+Conda 環境の `libstdc++` が古くてエラーになる場合は、次を実行します。
 
 ```bash
 conda install -c conda-forge libstdcxx-ng
 ```
 
-## 5. インストール確認
+## 6. インストール確認
 
 ```bash
 python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
-python -c "import robomimic; print(robomimic.__version__)"
-python -c "import robosuite; print(robosuite.__version__)"
-```
-
-LNN実装のimport確認：
-
-```bash
+python -c "import robosuite; print(robosuite.__version__)"      # 1.5.1
 python -c "from robomimic.models.lnn.ltc import LTC; print('LTC import OK')"
 ```
 
-## 6. Jupyter kernel
+## 7. データセット
 
-分析notebookを使用する場合は、notebook用の依存関係をインストールし、現在のConda環境をJupyter kernelとして登録する。
+robomimic の Lift タスク（proficient-human、low_dim、v1.5）を使います。
 
 ```bash
-conda activate lnn-control
+python robomimic/robomimic/scripts/download_datasets.py \
+  --download_dir datasets --tasks lift --dataset_types ph --hdf5_types low_dim
+```
+
+`datasets/lift/ph/low_dim_v15.hdf5` に保存されます。別の場所に置く場合は、環境変数 `DATASET` でパスを指定してください。
+
+## 8. 学習設定
+
+NCP の学習設定（`reproduce/configs/lift_ncp_u{64,128,256}.json`）が必要です。作り方は [`reproduce/configs/README.md`](reproduce/configs/README.md) を参照してください。
+
+## 9. 実験の実行
+
+手順は [README の「実験の再現」](README.md#実験の再現) を参照してください。出力先などの設定は、すべて [`reproduce/config.sh`](reproduce/config.sh) にまとめてあり、環境変数で上書きできます。
+
+| 変数 | 既定値 | 内容 |
+|---|---|---|
+| `DATASET` | `datasets/lift/ph/low_dim_v15.hdf5` | 学習データ |
+| `OUT_ROOT` | `results/` | チェックポイント、キャリブレーション、評価 CSV の出力先 |
+| `TRAIN_SEEDS` | `1 2 … 10` | 学習する seed |
+| `PYTHON` | `python` | 使う Python |
+
+## 10. Jupyter kernel
+
+分析 notebook（`robomimic/myscript/ipynb/`）を使う場合は、notebook 用の依存関係を入れて、Conda 環境を Jupyter kernel として登録します。
+
+```bash
 pip install -r requirements-notebook.txt
 python -m ipykernel install --user \
   --name lnn-control \
   --display-name "LNN Control (Python 3.10)"
 ```
 
-JupyterLabまたはVS Codeでnotebookを開き、`LNN Control (Python 3.10)`を選択する。登録状態は次のコマンドで確認できる。
-
-```bash
-jupyter kernelspec list
-```
-
-## 7. データと出力パス
-
-データセット、学習済みモデル、キャリブレーションログ、評価CSVはGit管理の対象外である。既存のシェルスクリプトには研究環境由来の`/work/robomimic/...`絶対パスが含まれるため、最低限、次の変数を環境に合わせて変更する。
-
-- `DATASET_PATH`
-- `MODEL_DIR`
-- `CSV_BASE`または`OUT_ROOT`
-- `LOG_PATH`または`LOG_ROOT`
-
-例：
-
-```bash
-rg -n '/work/' robomimic/myscript
-```
-
-## 8. 学習と評価
-
-学習：
-
-```bash
-python robomimic/robomimic/scripts/train.py --config /path/to/config.json
-```
-
-評価：
-
-```bash
-python robomimic/robomimic/scripts/run_trained_agent.py \
-  --agent /path/to/model.pth \
-  --dataset_path /path/to/dataset.hdf5 \
-  --n_rollouts 100 \
-  --horizon 400
-```
-
-利用可能な引数は次のコマンドで確認できる。
-
-```bash
-python robomimic/robomimic/scripts/run_trained_agent.py --help
-```
+これらの notebook は、研究時の出力先（`/work/robomimic/csv/...`）を読み込みます。`reproduce/` の結果を集計するときは、`reproduce/summarize.py` を使ってください。
 
 ## トラブルシューティング
 
-### `ModuleNotFoundError: robomimic`
+### `ModuleNotFoundError: robomimic` / `robosuite`
 
-リポジトリルートで`pip install -e ./robomimic`を再実行し、現在のConda環境にインストールされたことを確認する。
+リポジトリのルートで `pip install -e ./robomimic` と `pip install -e ./robosuite` を実行し直してください。`robosuite/` が空の場合は、サブモジュールを取得していません（§1）。
 
-### `ModuleNotFoundError: robosuite`
+### EGL / OSMesa のエラー
 
-robosuiteをインストールするか、互換性のあるソースツリーをeditable installする。恒久的な`PYTHONPATH`追加よりeditable installを推奨する。
+`MUJOCO_GL` と `PYOPENGL_PLATFORM` を同じバックエンドにそろえてください。GPU コンテナでは、`/dev/dri` や NVIDIA のデバイスがコンテナに渡されているかも確認してください。
 
-### EGL / OSMesaエラー
+### CUDA のバージョン不一致
 
-`MUJOCO_GL`と`PYOPENGL_PLATFORM`を同じbackendに揃える。GPUコンテナでは`/dev/dri`または必要なNVIDIAデバイスが公開されていることも確認する。
+`nvidia-smi` の CUDA バージョンと、`python -c "import torch; print(torch.version.cuda)"` の結果を比べてください。合わない場合は、PyTorch 公式の対応ビルドを入れ直します。
 
-### CUDAバージョン不一致
+### 学習が「overwrite? (y/n)」で止まる
 
-`nvidia-smi`と`python -c "import torch; print(torch.version.cuda)"`を比較し、PyTorch公式の対応ビルドをインストールする。
+robomimic は、出力先がすでにあると上書きするか確認します。`reproduce/train.sh` は既存の seed をスキップしますが、手動で実行するときは出力先を消すか、別の名前にしてください。

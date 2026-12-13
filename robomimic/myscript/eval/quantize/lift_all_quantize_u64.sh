@@ -45,8 +45,8 @@ for model_path in ${MODEL_DIR}/*_model_epoch_*_low_dim_v15_success_*; do
       --weight_quantization 6 \
       --LUT_quantization 6 \
       --CAM_quantization 6 \
-      --ADC_quantization 6 \
-      --DAC_quantization 8 \
+      --ADC_quantization 8 \
+      --DAC_quantization 6 \
       --csv_path "$CSV_BASE/${units}.csv"
     echo "Completed: ${name}"
     echo "----------------------------------------"
