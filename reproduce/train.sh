@@ -19,10 +19,12 @@ fi
 
 for SEED in ${TRAIN_SEEDS}; do
   RUN_DIR="${TRAIN_DIR}/u${UNITS}/seed${SEED}"
-  if [[ -d "$RUN_DIR" ]]; then
-    echo "[skip] ${RUN_DIR} already exists"
+  if [[ -f "${RUN_DIR}/.done" ]]; then
+    echo "[skip] ${RUN_DIR} already trained"
     continue
   fi
+  # A run without .done was interrupted: start that seed again from scratch.
+  [[ -d "$RUN_DIR" ]] && { echo "[restart] ${RUN_DIR} is incomplete"; rm -rf "$RUN_DIR"; }
   echo "[train] units=${UNITS} seed=${SEED}"
   # An absolute --name makes robomimic write directly to RUN_DIR.
   "$PY" "$TRAIN_PY" \
@@ -31,6 +33,7 @@ for SEED in ${TRAIN_SEEDS}; do
     --name "$RUN_DIR" \
     --seed "$SEED" \
     --units "$UNITS"
+  touch "${RUN_DIR}/.done"
 done
 
 "$PY" "$(dirname "$0")/collect_checkpoints.py" \

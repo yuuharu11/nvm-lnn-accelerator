@@ -34,6 +34,11 @@ fi
 run_one() {
   local ckpt="$1" csv="$2" name="$3"
   shift 3
+  # Resume support: skip runs whose row is already in the CSV.
+  if [[ -f "$csv" ]] && grep -q "^${name}," "$csv"; then
+    echo "[skip] ${name} already in ${csv}"
+    return 0
+  fi
   "$PY" "$EVAL_PY" \
     --agent "$ckpt" \
     --n_rollouts "$N_ROLLOUTS" \
