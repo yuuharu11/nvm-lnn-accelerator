@@ -1,6 +1,6 @@
 # 実験結果と再現条件
 
-本書では、実験スクリプトとJupyter notebookの出力をもとに、評価条件と代表的な結果を整理する。再評価には、各実験に対応するCSV、学習済みモデル、データセット、キャリブレーションログを使用する。
+本書では、実験スクリプトとJupyter notebookの出力をもとに、評価条件と代表的な結果を整理する。研究時の評価CSVは[`paper_results/`](../paper_results/)に収録しており、各値がどの生データと一致するかを[`paper_results/README.md`](../paper_results/README.md#論文の数値との対応)にまとめている。
 
 ## 評価指標
 
@@ -15,7 +15,7 @@
 
 ## 非量子化NCPの基準値
 
-`robomimic/myscript/ipynb/base.ipynb`の保存出力：
+`robomimic/myscript/ipynb/base.ipynb`の保存出力。研究時の生データ（[`paper_results/raw/error/gaussian/unit*/gaussian0.0.csv`](../paper_results/raw/error/gaussian/)）から計算した値とも一致する。
 
 | Units | Task success rate | Standard deviation |
 |---:|---:|---:|
@@ -67,14 +67,18 @@ shift error系列の`0.00`では、128-unitが98.5%、256-unitが97.9%である�
 
 98.8%という値は過去コミット`bc7e6a5`（2026-01-18）の`quantization.ipynb`に存在する。ただし、これは全ブロックを同時に量子化した提案構成の結果ではなく、ブロックを一つずつsweepした感度分析の結果である。
 
-同コミットでは、256-unitで次の条件が98.8%となっている。
+256-unitで次の条件が98.8%となっている。生データは[`paper_results/raw/quantize/`](../paper_results/raw/quantize/)にあり、値も一致する。
 
 | Sweep target | Bits | Other blocks |
 |---|---:|---|
-| CAM | 8 | 原則8-bit |
-| LUT | 4 | 原則8-bit |
-| Weight | 6 | 原則8-bit |
-| SRAM | 8 | 原則8-bit |
+| CAM | 8 | FP（量子化なし） |
+| LUT | 4 | FP（量子化なし） |
+| Weight | 6 | FP（量子化なし） |
+| SRAM | 8 | FP（量子化なし） |
+
+感度分析のスクリプトは、対象のブロックの量子化引数だけを渡している。ほかのブロックは8-bitではなく、量子化されていない。`reproduce/eval.sh <units> sweep <block>`も同じ条件で評価する。
+
+なお、同じ時期の全ブロック同時量子化（W6 / LUT5 / CAM6 / ADC5 / DAC8 / SRAM8 / ReRAM8、[`paper_results/raw/quantize/proposal/6-5-6/`](../paper_results/raw/quantize/proposal/6-5-6/)）でも、256-unitは98.8%（128-unit 99.2%、64-unit 96.3%）である。これは論文の提案構成（6-6-6、ADC8 / DAC6）とは別の構成である。
 
 後続コミット`ee1d849`ではCAM 5-bitでも98.8%が保存されている。実験入力が更新されているため、コミットをまたいだ値は直接比較しない。
 
@@ -94,7 +98,7 @@ shift error系列の`0.00`では、128-unitが98.5%、256-unitが97.9%である�
 | ADC | 5 |
 | SRAM / ReRAM / DAC | 8 |
 
-同コミットの保存済みtop-10 mean：
+同コミットの保存済みtop-10 mean。生データ（[`paper_results/raw/quantize/proposal/5-4-5/`](../paper_results/raw/quantize/proposal/5-4-5/)）とも一致する。
 
 | Units | Success rate |
 |---:|---:|
