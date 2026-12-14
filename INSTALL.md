@@ -29,11 +29,14 @@ conda activate lnn-control
 ```bash
 sudo apt update
 sudo apt install -y \
+  build-essential cmake \
   libgl1 libglib2.0-0 libsm6 libxext6 libxrender-dev libgomp1 \
   libegl1-mesa libegl1-mesa-dev libgles2-mesa-dev libosmesa6-dev
 ```
 
-OS やコンテナによって、パッケージ名が異なる場合があります。
+`build-essential` と `cmake` は、`requirements.txt` の `egl_probe` をビルドするのに必要です。ないと `pip install` が `CMake must be installed` で失敗します。
+
+OS やコンテナによって、パッケージ名が異なる場合があります（上の一覧は Ubuntu 22.04 で確認）。
 
 ## 4. Python 依存関係
 
@@ -73,7 +76,7 @@ conda install -c conda-forge libstdcxx-ng
 
 ```bash
 python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
-python -c "import robosuite; print(robosuite.__version__)"      # 1.5.1
+python -c "import importlib.metadata as m; print(m.version('robosuite'))"   # 1.5.1
 python -c "from robomimic.models.lnn.ltc import LTC; print('LTC import OK')"
 ```
 
@@ -90,7 +93,7 @@ python robomimic/robomimic/scripts/download_datasets.py \
 
 ## 8. 学習設定
 
-NCP の学習設定（`reproduce/configs/lift_ncp_u{64,128,256}.json`）が必要です。作り方は [`reproduce/configs/README.md`](reproduce/configs/README.md) を参照してください。
+NCP の学習設定は [`reproduce/configs/lift_ncp_u{64,128,256}.json`](reproduce/configs/) に収録しています。論文の実験で使ったチェックポイントから書き出したものです（[`reproduce/configs/README.md`](reproduce/configs/README.md)）。
 
 ## 9. 実験の実行
 
@@ -100,7 +103,7 @@ NCP の学習設定（`reproduce/configs/lift_ncp_u{64,128,256}.json`）が必�
 |---|---|---|
 | `DATASET` | `datasets/lift/ph/low_dim_v15.hdf5` | 学習データ |
 | `OUT_ROOT` | `results/` | チェックポイント、キャリブレーション、評価 CSV の出力先 |
-| `TRAIN_SEEDS` | `1 2 … 10` | 学習する seed |
+| `TRAIN_SEEDS` | `1 2 … 20` | 学習する seed（論文は 20 seeds の上位 10 を集計） |
 | `PYTHON` | `python` | 使う Python |
 
 ## 10. Jupyter kernel
