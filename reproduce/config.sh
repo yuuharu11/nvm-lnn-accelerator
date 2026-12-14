@@ -22,8 +22,8 @@ CALIB_DIR="${OUT_ROOT}/calibration"  # clipping ranges, one JSON per checkpoint
 CSV_DIR="${OUT_ROOT}/csv"            # evaluation results
 
 # ---- Training ----------------------------------------------------------------
-# The paper aggregates the 10 best models per network size, so train >= 10 seeds.
-TRAIN_SEEDS="${TRAIN_SEEDS:-1 2 3 4 5 6 7 8 9 10}"
+# The paper trains 20 seeds per network size and reports the 10 best (top-10 mean).
+TRAIN_SEEDS="${TRAIN_SEEDS:-$(seq -s " " 1 20)}"
 
 # ---- Evaluation (paper settings) -----------------------------------------------
 N_ROLLOUTS="${N_ROLLOUTS:-100}"

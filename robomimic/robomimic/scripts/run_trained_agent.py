@@ -843,6 +843,15 @@ def run_trained_agent(args):
                 print(name, p.shape)
     except Exception as e:
         print(f"[Quantize] injection failed: {e}")
+        # Do not silently fall back to an unquantized / error-free evaluation:
+        # the resulting CSV row would be labeled with settings it did not use.
+        requested = [
+            args.digital_RRAM_quantization, args.weight_quantization,
+            args.digital_SRAM_quantization, args.CAM_quantization,
+            args.LUT_quantization, args.DAC_quantization, args.ADC_quantization,
+        ]
+        if any(v is not None for v in requested) or args.gaussian or args.shift:
+            raise
 
     rollout_stats = []
     perf = PerformanceMonitor(device=device)

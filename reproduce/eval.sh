@@ -8,7 +8,8 @@
 #   proposed  all blocks at the proposed bit widths (config.sh)
 #   gaussian  proposed bit widths + Gaussian ReRAM weight error (ERROR_LEVELS)
 #   shift     proposed bit widths + shift ReRAM weight error (ERROR_LEVELS)
-#   sweep     one block at SWEEP_BITS, all other blocks at 8 bit
+#   sweep     one block at SWEEP_BITS, all other blocks unquantized (FP),
+#             as in the paper's single-block sensitivity study
 #             block: weight | lut | cam | sram | rram
 #
 # Each mode appends one row per checkpoint to CSV files under ${CSV_DIR};
@@ -89,14 +90,17 @@ case "$MODE" in
       weight|lut|cam|sram|rram) ;;
       *) echo "sweep needs a block: weight | lut | cam | sram | rram" >&2; exit 2 ;;
     esac
+    declare -A SWEEP_FLAG=(
+      [weight]=weight_quantization [lut]=LUT_quantization [cam]=CAM_quantization
+      [sram]=digital_SRAM_quantization [rram]=digital_RRAM_quantization
+    )
     for bits in ${SWEEP_BITS}; do
       for ckpt in "${CKPTS[@]}"; do
         # shellcheck disable=SC2046
         run_one "$ckpt" "${CSV_DIR}/sweep/${BLOCK}/u${UNITS}/${bits}bit.csv" \
           "u${UNITS}_$(basename "${ckpt%.pth}")_${BLOCK}${bits}" \
           $(calib_args "$ckpt") \
-          $(quant_args w=8 lut=8 cam=8 dac=8 adc=8 sram=8 rram=8 \
-              "$([[ $BLOCK == weight ]] && echo w || echo "$BLOCK")=${bits}")
+          "--${SWEEP_FLAG[$BLOCK]}" "$bits"
       done
     done
     ;;
