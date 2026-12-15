@@ -32,7 +32,7 @@ robosuite Lift タスクで評価した（1 モデルあたり 100 rollouts、ho
 |---:|---:|---:|---:|---:|---:|---:|
 | 6 | 6 | 6 | 6 | 8 | 8 | 8 |
 
-評価条件、ビット幅を選んだ理由、旧構成との比較、感度分析での「256-unit で 98.8%」という値の位置づけは、[`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md) にまとめている。
+評価条件、ビット幅を選んだ理由、単一ブロックの感度分析は [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md) にまとめている。
 
 ## 論文とコードの対応
 
@@ -53,14 +53,14 @@ robosuite Lift タスクで評価した（1 モデルあたり 100 rollouts、ho
 ├── README.md
 ├── INSTALL.md                 # 環境構築
 ├── docs/
-│   └── EXPERIMENTS.md         # 実験条件、結果、再現上の注意
+│   └── EXPERIMENTS.md         # 実験条件と結果
 ├── reproduce/                 # 論文の実験を再現するスクリプト
 │   ├── config.sh              # パス、評価条件、ビット幅の設定
 │   ├── train.sh               # 学習とチェックポイントの選択
 │   ├── eval.sh                # FP / 提案構成 / 誤差注入 / 感度分析の評価
 │   ├── summarize.py           # 結果の表を作成
 │   └── configs/               # NCP の学習設定（論文のチェックポイントから書き出したもの）
-├── paper_results/             # 研究時の評価 CSV（アーカイブ）と集計
+├── paper_results/             # 評価の生データ（CSV）と集計
 ├── robomimic/                 # メイン実装（robomimic を拡張）
 │   ├── robomimic/
 │   │   ├── algo/              # BC-LNN
@@ -131,7 +131,6 @@ python reproduce/summarize.py
 
 - 成功率は、100 rollouts の評価をモデルごとに行い、成功率の高い 10 件を平均した値である。
 - 256-unit の 98.8% は単一ブロックの量子化感度分析での値で、全ブロックを同時に量子化した提案構成の値ではない。
-- チェックポイント、rollout seed、キャリブレーション、標準化方式が異なる実験の値は、直接比較できない。
 
 ## 関連発表
 
