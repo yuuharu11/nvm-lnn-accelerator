@@ -26,8 +26,6 @@ robosuite Lift タスクで評価した（1 モデルあたり 100 rollouts、ho
 | 128 | 99.0% | 99.3% | +0.3 pp |
 | 256 | 99.5% | 98.1% | −1.4 pp |
 
-このリポジトリの `reproduce/` で再評価した値は FP 98.5 / 99.2 / 99.3%、提案量子化構成 98.0 / 99.3 / 98.0% であった（[`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md#提案構成の再評価)）。
-
 提案量子化構成のビット幅は次のとおり。
 
 | Weight | LUT | CAM | DAC | ADC | SRAM | ReRAM |

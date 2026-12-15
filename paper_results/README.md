@@ -75,4 +75,4 @@
 | 旧提案構成（5-4-5）：94.1 / 97.3 / 94.2% | `quantize/proposal/5-4-5/` | **一致** |
 | 提案構成（6-6-6、ADC 8 / DAC 6）：95.6 / 99.3 / 98.1% | — | **生データなし**。notebook（`robomimic/myscript/ipynb/error_injection_proposal.ipynb`）の保存出力のみ |
 
-提案構成（6-6-6）の値は、研究環境の `trained_models/LNN/` のチェックポイントと `LNN_standardization` のキャリブレーションで評価された。これらと評価 CSV は残っていない。このリポジトリで再評価した結果は [`docs/EXPERIMENTS.md`](../docs/EXPERIMENTS.md#提案構成の再評価) を参照のこと。
+提案構成（6-6-6）の値は、研究環境の `trained_models/LNN/` のチェックポイントと `LNN_standardization` のキャリブレーションで評価された。これらと評価 CSV は残っていない。
