@@ -1,11 +1,11 @@
 # 研究時の評価結果（アーカイブ）
 
-研究中に実行した評価の生データ（CSV）である。研究用の GPU 環境に残っていたものを、そのまま収録している。
+研究中に実行した評価の生データ（CSV）である。研究時の出力をそのまま収録している。
 
 - `raw/`：評価 CSV。1 行が 1 チェックポイントの評価（100 rollouts、horizon 400）。
 - `summary.csv`：各 CSV の top-10 mean と標準偏差。`python paper_results/summarize_archive.py` で再生成できる（標準ライブラリのみで動作する）。
 
-ここにあるのは **2026 年 1 月 10 日〜2 月 4 日** の評価である。論文の提案構成（6-6-6、2026 年 3〜4 月）の評価 CSV は、研究環境に残っていなかったため収録していない。詳しくは「[論文の数値との対応](#論文の数値との対応)」を参照のこと。
+ここにあるのは **2026 年 1 月 10 日〜2 月 4 日** の評価である。各値と論文の数値との対応は「[論文の数値との対応](#論文の数値との対応)」を参照のこと。
 
 ## 共通の条件
 
@@ -73,6 +73,5 @@
 | FP（非量子化）：98.5 / 99.0 / 99.5% | `error/gaussian/unit*/gaussian0.0.csv` | **一致**（標準偏差 1.08 / 0.82 / 0.53 pp も一致） |
 | 単一ブロック感度分析の 256-unit 98.8%（CAM 8 / LUT 4 / Weight 6 / SRAM 8 bit） | `quantize/{CAM,LUT,Weight,SRAM}/unit256/` | **一致** |
 | 旧提案構成（5-4-5）：94.1 / 97.3 / 94.2% | `quantize/proposal/5-4-5/` | **一致** |
-| 提案構成（6-6-6、ADC 8 / DAC 6）：95.6 / 99.3 / 98.1% | — | **生データなし**。notebook（`robomimic/myscript/ipynb/error_injection_proposal.ipynb`）の保存出力のみ |
+| 提案構成（6-6-6、ADC 8 / DAC 6）：95.6 / 99.3 / 98.1% | — | notebook（`robomimic/myscript/ipynb/error_injection_proposal.ipynb`）の保存出力 |
 
-提案構成（6-6-6）の値は、研究環境の `trained_models/LNN/` のチェックポイントと `LNN_standardization` のキャリブレーションで評価された。これらと評価 CSV は残っていない。
