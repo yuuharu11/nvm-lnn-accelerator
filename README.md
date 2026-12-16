@@ -1,19 +1,19 @@
 # NV-Memory Centric Liquid Neural Network Accelerator for Reflexive Robotic Control
 *2026 IEEE 8th International Conference on Artificial Intelligence Circuits and Systems (AICAS 2026)*, pp. 255–259, Ha Long, Vietnam
 
-[📄 論文（IEEE Xplore）](https://ieeexplore.ieee.org/document/11762084) ・ [DOI: 10.1109/AICAS69579.2026.11762084](https://doi.org/10.1109/AICAS69579.2026.11762084) ・ [ポートフォリオ](https://yuuharu11.github.io/portfolio/)
+[📄 論文（IEEE Xplore）](https://ieeexplore.ieee.org/document/11762084) ・ [DOI: 10.1109/AICAS69579.2026.11762084](https://doi.org/10.1109/AICAS69579.2026.11762084) 
 
 ---
 
 ## 概要
 
-ロボットのリアルタイム制御、特に反射的な低レベル制御に向けて、不揮発性メモリ（NV-Memory）を中心とした Liquid Neural Network（LNN）の推論アクセラレータを提案した。
+ロボットのリアルタイム制御、特に反射的な低レベル制御に向けて、不揮発性メモリ（NV-Memory）を中心とした Liquid Neural Network（LNN）の推論アクセラレータに関する研究である。
 
 このリポジトリでは、アクセラレータ上での推論をソフトウェアで模擬して、ハードウェアの制約が制御性能に与える影響を評価する。
 
 1. **模倣学習**：robosuite / robomimic のロボット操作タスクで、NCP（LTC セル）ポリシーを Behavioral Cloning により学習する。
-2. **演算ブロックごとの量子化**：CAM、LUT、CiM weight、SRAM、ReRAM、ADC、DAC のビット幅を個別に設定し、量子化しながら推論する。
-3. **デバイス誤差の注入**：ReRAM CiM を想定して、Gaussian 誤差と shift 誤差を重みに加える。
+2. **演算ブロックごとの量子化**：CAM、LUT、CiM weight、SRAM、ReRAM、ADC、DAC のビット幅を個別に設定し、量子化耐性を評価する。
+3. **デバイス誤差の注入**：ReRAM CiM を想定して、Gaussian 誤差と shift 誤差を重みに注入し、エラー耐性を評価する。
 4. **モデル規模との関係**：64 / 128 / 256 ユニットで、成功率とメモリ容量のトレードオフを比較する。
 
 ## 主な結果
@@ -26,13 +26,7 @@ robosuite Lift タスクで評価した（1 モデルあたり 100 rollouts、ho
 | 128 | 99.0% | 99.3% | +0.3 pp |
 | 256 | 99.5% | 98.1% | −1.4 pp |
 
-提案量子化構成のビット幅は次のとおり。
-
-| Weight | LUT | CAM | DAC | ADC | SRAM | ReRAM |
-|---:|---:|---:|---:|---:|---:|---:|
-| 6 | 6 | 6 | 6 | 8 | 8 | 8 |
-
-評価条件、ビット幅を選んだ理由、単一ブロックの感度分析は [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md) にまとめている。
+評価条件、各量子化ビット幅を選んだ理由、単一ブロックの感度分析は [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md) にまとめている。
 
 ## 論文とコードの対応
 
@@ -125,20 +119,9 @@ python reproduce/summarize.py
 | `--digital_RRAM_quantization` | ReRAM 格納値 |
 | `--gaussian` / `--shift` / `--cell_bits` | ReRAM 誤差の大きさと、セルあたりのビット数 |
 
-研究時に実際に使ったスクリプトは [`robomimic/myscript/`](robomimic/myscript/) に残している。これらには研究環境の絶対パス（`/work/...`）が含まれる。
-
-## 結果を読むときの注意
-
-- 成功率は、100 rollouts の評価をモデルごとに行い、成功率の高い 10 件を平均した値である。
-- 256-unit の 98.8% は単一ブロックの量子化感度分析での値で、全ブロックを同時に量子化した提案構成の値ではない。
-
-## 関連発表
-
-- 山本 湧也, 三澤 奈央子, 松井 千尋, 竹内 健, 「不揮発性メモリを中心としたハードウェアによるLiquid Neural Networkベースのリアルタイムロボット制御の高速化」, デザインガイア2026, 2026年12月.
+実際に使ったスクリプトは [`robomimic/myscript/`](robomimic/myscript/) に残している。
 
 ## 引用
-
-このコードを利用した場合は、次の論文を引用されたい。
 
 ```bibtex
 @inproceedings{yamamoto2026nvmemory,

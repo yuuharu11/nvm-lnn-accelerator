@@ -106,33 +106,3 @@ NCP の学習設定は [`reproduce/configs/lift_ncp_u{64,128,256}.json`](reprodu
 | `TRAIN_SEEDS` | `1 2 … 20` | 学習する seed（論文は 20 seeds の上位 10 を集計） |
 | `PYTHON` | `python` | 使う Python |
 
-## 10. Jupyter kernel
-
-分析 notebook（`robomimic/myscript/ipynb/`）を使う場合は、notebook 用の依存関係を入れて、Conda 環境を Jupyter kernel として登録する。
-
-```bash
-pip install -r requirements-notebook.txt
-python -m ipykernel install --user \
-  --name lnn-control \
-  --display-name "LNN Control (Python 3.10)"
-```
-
-これらの notebook は、研究時の出力先（`/work/robomimic/csv/...`）を読み込む。`reproduce/` の結果を集計する場合は `reproduce/summarize.py` を使用する。
-
-## トラブルシューティング
-
-### `ModuleNotFoundError: robomimic` / `robosuite`
-
-リポジトリのルートで `pip install -e ./robomimic` と `pip install -e ./robosuite` を実行し直す。`robosuite/` が空の場合は、サブモジュールを取得していない（§1）。
-
-### EGL / OSMesa のエラー
-
-`MUJOCO_GL` と `PYOPENGL_PLATFORM` を同じバックエンドにそろえる。GPU コンテナでは、`/dev/dri` や NVIDIA のデバイスがコンテナに渡されているかも確認すること。
-
-### CUDA のバージョン不一致
-
-`nvidia-smi` の CUDA バージョンと、`python -c "import torch; print(torch.version.cuda)"` の結果を比較する。合わない場合は、PyTorch 公式の対応ビルドを入れ直す。
-
-### 学習が「overwrite? (y/n)」で止まる
-
-robomimic は、出力先がすでにあると上書きするか確認する。`reproduce/train.sh` は既存の seed をスキップするが、手動で実行する場合は出力先を消すか、別の名前にすること。
