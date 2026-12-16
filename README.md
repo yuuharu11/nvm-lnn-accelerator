@@ -52,15 +52,15 @@ robosuite Lift タスクで評価した（1 モデルあたり 100 rollouts、ho
 │   ├── train.sh               # 学習とチェックポイントの選択
 │   ├── eval.sh                # FP / 提案構成 / 誤差注入 / 感度分析の評価
 │   ├── summarize.py           # 結果の表を作成
-│   └── configs/               # NCP の学習設定（論文のチェックポイントから書き出したもの）
+│   └── configs/               # NCP の学習設定
 ├── paper_results/             # 評価の生データ（CSV）と集計
-├── robomimic/                 # メイン実装（robomimic を拡張）
+├── robomimic/                 # メイン実装
 │   ├── robomimic/
 │   │   ├── algo/              # BC-LNN
 │   │   ├── models/lnn/        # LTC / CfC / NCP と量子化の実装
 │   │   └── scripts/           # 学習・評価のエントリポイント
-│   └── myscript/              # 研究時に使った実行スクリプトと notebook
-├── robosuite/                 # サブモジュール（ARISE-Initiative/robosuite v1.5.1）
+│   └── myscript/              # 実装スクリプト
+├── robosuite/                 # サブモジュール
 └── liquid_time-constant_networks/   # 初期検証用の独立実装
 ```
 
