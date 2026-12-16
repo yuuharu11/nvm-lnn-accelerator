@@ -26,7 +26,7 @@ robosuite Lift タスクで評価した（1 モデルあたり 100 rollouts、ho
 | 128 | 99.0% | 99.3% | +0.3 pp |
 | 256 | 99.5% | 98.1% | −1.4 pp |
 
-評価条件、各量子化ビット幅を選んだ理由、単一ブロックの感度分析は [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md) にまとめている。
+評価条件、各量子化ビット幅を選んだ理由、単一ブロックの感度分析は [`EXPERIMENTS.md`](EXPERIMENTS.md) にまとめている。
 
 ## 論文とコードの対応
 
@@ -46,8 +46,7 @@ robosuite Lift タスクで評価した（1 モデルあたり 100 rollouts、ho
 .
 ├── README.md
 ├── INSTALL.md                 # 環境構築
-├── docs/
-│   └── EXPERIMENTS.md         # 実験条件と結果
+├── EXPERIMENTS.md             # 実験条件と結果
 ├── reproduce/                 # 論文の実験を再現するスクリプト
 │   ├── config.sh              # パス、評価条件、ビット幅の設定
 │   ├── train.sh               # 学習とチェックポイントの選択
