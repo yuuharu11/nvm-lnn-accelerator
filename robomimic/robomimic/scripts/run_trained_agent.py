@@ -763,6 +763,19 @@ def run_trained_agent(args):
         data_grp = data_writer.create_group("data")
         total_samples = 0
 
+    # Quantization was asked for: evaluating without it would write a CSV row
+    # labeled with settings it did not use.
+    quant_requested = (
+        args.digital_RRAM_quantization is not None
+        or args.weight_quantization is not None
+        or args.digital_SRAM_quantization is not None
+        or args.CAM_quantization is not None
+        or args.LUT_quantization is not None
+        or args.DAC_quantization is not None
+        or args.ADC_quantization is not None
+        or args.gaussian
+        or args.shift
+    )
     ltc_cell = None
     try:
         # Initialize LTC cell for quantization
@@ -771,6 +784,8 @@ def run_trained_agent(args):
         ltc_cell._weight_calc()
     except Exception as e:
         print("[Quantize] LTCCell not found; skip injection.")
+        if quant_requested:
+            raise
 
     clip_lo = clip_hi = clip_w_sum_lo = clip_w_sum_hi = clip_rev_sum_lo = clip_rev_sum_hi = None
     # if needed, calibrate states observation for quantization
@@ -792,6 +807,9 @@ def run_trained_agent(args):
         )
         print(f"[Calibrate] Using calibration data from: {args.calibration_path}")
         ltc_cell.calibration_path = None
+
+    if ltc_cell is None and quant_requested:
+        raise RuntimeError("[Quantize] quantization was requested but no LTCCell was found; refusing to evaluate unquantized.")
 
     # inject quantization settings into LTC cell
     try:
@@ -845,12 +863,7 @@ def run_trained_agent(args):
         print(f"[Quantize] injection failed: {e}")
         # Do not silently fall back to an unquantized / error-free evaluation:
         # the resulting CSV row would be labeled with settings it did not use.
-        requested = [
-            args.digital_RRAM_quantization, args.weight_quantization,
-            args.digital_SRAM_quantization, args.CAM_quantization,
-            args.LUT_quantization, args.DAC_quantization, args.ADC_quantization,
-        ]
-        if any(v is not None for v in requested) or args.gaussian or args.shift:
+        if quant_requested:
             raise
 
     rollout_stats = []

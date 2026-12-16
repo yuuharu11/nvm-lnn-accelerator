@@ -53,7 +53,18 @@ run_one() {
 quant_args() {
   local w="$BITS_WEIGHT" lut="$BITS_LUT" cam="$BITS_CAM" dac="$BITS_DAC" \
         adc="$BITS_ADC" sram="$BITS_SRAM" rram="$BITS_RRAM"
-  for kv in "$@"; do local "${kv}"; done
+  for kv in "$@"; do
+    case "${kv%%=*}" in
+      weight) w="${kv#*=}" ;;
+      lut) lut="${kv#*=}" ;;
+      cam) cam="${kv#*=}" ;;
+      dac) dac="${kv#*=}" ;;
+      adc) adc="${kv#*=}" ;;
+      sram) sram="${kv#*=}" ;;
+      rram) rram="${kv#*=}" ;;
+      *) echo "quant_args: unknown key '${kv%%=*}'" >&2; return 1 ;;
+    esac
+  done
   echo --weight_quantization "$w" --LUT_quantization "$lut" --CAM_quantization "$cam" \
        --DAC_quantization "$dac" --ADC_quantization "$adc" \
        --digital_SRAM_quantization "$sram" --digital_RRAM_quantization "$rram"
