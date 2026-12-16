@@ -1,7 +1,7 @@
 # Liquid Time-Constant Networks — 学習・評価フレームワーク
 
 LTC (Liquid Time-Constant) / CfC (Closed-form Continuous-depth) などの時系列モデルを、  
-**PyTorch Lightning + Hydra** で統一的に学習・評価するためのコードです。
+**PyTorch Lightning + Hydra** で統一的に学習・評価するためのコードである。
 
 ---
 
@@ -171,7 +171,7 @@ python train.py \
 
 ## 設定システム（Hydra）の仕組み
 
-Hydra は複数の YAML ファイルを **合成** して1つの設定を作ります。
+Hydra は複数の YAML ファイルを **合成** して1つの設定を作る。
 
 ### 設定の階層
 
@@ -206,7 +206,7 @@ config.yaml（ルート）
 
 ### 新しい実験プリセットを作るには
 
-`configs/experiment/` に YAML を追加するだけです:
+`configs/experiment/` に YAML を追加するだけでよい:
 
 ```yaml
 # configs/experiment/my_experiment.yaml
@@ -275,7 +275,7 @@ python train.py experiment=my_experiment
 
 ## 評価（ロールアウト）
 
-学習済みチェックポイントを使って、robosuite シミュレーション上でロボットを動かし、成功率や推論速度を計測します。
+学習済みチェックポイントを使って、robosuite シミュレーション上でロボットを動かし、成功率や推論速度を計測する。
 
 ```bash
 cd /work/liquid_time-constant_networks/eval_robosuite
@@ -305,7 +305,7 @@ python evaluate_robosuite.py \
 
 ## 出力の見方
 
-学習を実行すると、`outputs/` に以下が自動生成されます:
+学習を実行すると、`outputs/` に以下が自動生成される:
 
 ```text
 outputs/
@@ -318,7 +318,7 @@ outputs/
     └── wandb/                       ← W&B ログ（有効な場合）
 ```
 
-CSV 結果は `callbacks.experiment_logger.output_file` で指定したパスに出力されます。
+CSV 結果は `callbacks.experiment_logger.output_file` で指定したパスに出力される。
 
 ---
 

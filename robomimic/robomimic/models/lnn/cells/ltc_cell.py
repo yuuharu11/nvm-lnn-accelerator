@@ -106,6 +106,7 @@ class LTCCell(SequenceModule):
         self.DAC_quantization = DAC_quantization
         self.calibration_path = calibration_path
         self.gaussian = gaussian
+        self._weights_prepared = False
         self._allocate_parameters()
         
     @property
@@ -715,6 +716,7 @@ class LTCCell(SequenceModule):
         self._params["sensory_w_rev"].copy_(self._params["sensory_w_mask"] * self._params["sensory_erev"])
         self._params["concatenated_w"] = torch.cat((self._params["sensory_w_mask"], self._params["w_mask"]), dim=0)
         self._params["concatenated_w_rev"] = torch.cat((self._params["sensory_w_rev"], self._params["w_rev"]), dim=0)
+        self._weights_prepared = True
         
     def _weight_quantization(self, weight_quantization=None, gaussian=0.0, shift=0.0, cell_bits=2):
         if weight_quantization is not None:
@@ -739,13 +741,29 @@ class LTCCell(SequenceModule):
         # state is fixed
         v_pre = state
         
-        # cm/t is loop invariant
-        cm_t = self._params["cm"] / (elapsed_time / self._ode_unfolds)
-        # params
-        concatenated_w = self._params["concatenated_w"]
-        concatenated_w_rev = self._params["concatenated_w_rev"]
-        gleak = self._params["gleak"]
+        if self._weights_prepared:
+            # inference: run_trained_agent.py has called _make_positive() and
+            # _weight_calc() (and possibly quantized the weights)
+            cm = self._params["cm"]
+            gleak = self._params["gleak"]
+            concatenated_w = self._params["concatenated_w"]
+            concatenated_w_rev = self._params["concatenated_w_rev"]
+        else:
+            # training: compute the same weights from the parameters so that
+            # gradients reach w, sensory_w, erev, cm and gleak
+            pos = self.make_positive_fn
+            cm = pos(self._params["cm"])
+            gleak = pos(self._params["gleak"])
+            w = pos(self._params["w"]) * self._params["sparsity_mask"]
+            sensory_w = pos(self._params["sensory_w"]) * self._params["sensory_sparsity_mask"]
+            concatenated_w = torch.cat((sensory_w, w), dim=0)
+            concatenated_w_rev = torch.cat(
+                (sensory_w * self._params["sensory_erev"], w * self._params["erev"]), dim=0
+            )
         vleak = self._params["vleak"]
+
+        # cm/t is loop invariant
+        cm_t = cm / (elapsed_time / self._ode_unfolds)
 
         # concatenate w and sensory_w, mu, sigma
         concatenated_mu = torch.cat((self._params["sensory_mu"], self._params["mu"]), dim=0)
